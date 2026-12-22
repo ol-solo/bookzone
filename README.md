@@ -10,7 +10,9 @@
 > отсутствии — на Флибусте (flibusta.club)). Шаблон — в `.env.example`, сертификат — `certs/russian_trusted_root_ca_pem.crt`.
 > Оффлайн-тесты без сети и Telegram: `python test_bot2.py`.
 >
-> Развёртывание на VPS (systemd, Ubuntu): см. `deploy/DEPLOY.md`, `deploy/install.sh`.
+> Развёртывание на ВМ (Ubuntu): пошагово — `deploy/INSTALL.md`; скрипты `deploy/setup_env.sh`
+> (заполнить .env), `deploy/install.sh` (установка + systemd), `deploy/check_env.py` (проверка),
+> `deploy/uninstall.sh` (удаление с ВМ).
 
 
 Telegram-бот для управления книжным клубом: предлагает книги, ведёт список для чтения, помогает администратору добавлять книги с автоматическим поиском на Яндекс.Книгах, поддерживает голосования и файлы.
