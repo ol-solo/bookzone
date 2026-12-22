@@ -14,7 +14,9 @@ import json
 import os
 from datetime import datetime
 
-VOTING_FILE = "voting.json"
+# см. storage.DATA_DIR: в Docker задаётся DATA_DIR=/data
+_DATA_DIR = os.getenv("DATA_DIR", "").strip()
+VOTING_FILE = os.path.join(_DATA_DIR, "voting.json") if _DATA_DIR else "voting.json"
 
 
 def _now():
@@ -50,6 +52,9 @@ def load(path=None):
 
 def save(data, path=None):
     path = path or VOTING_FILE
+    folder = os.path.dirname(os.path.abspath(path))
+    if folder and not os.path.isdir(folder):
+        os.makedirs(folder, exist_ok=True)
     tmp = path + ".tmp"
     with open(tmp, "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, indent=2)

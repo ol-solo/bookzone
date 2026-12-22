@@ -1,0 +1,27 @@
+# Запуск бота книжного клуба в Docker.
+#   1) один раз заполнить .env:  bash deploy/setup_env.sh .
+#   2) docker compose up -d --build
+#   3) логи:  docker compose logs -f
+# Данные (books.xlsx, voting.json, settings.json) хранятся в именованном томе bookzone-data
+# и переживают пересборку контейнера.
+services:
+  bot:
+    build: .
+    image: bookzone-bot:latest
+    container_name: bookzone-bot
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      # папка данных внутри контейнера (код бота читает DATA_DIR)
+      DATA_DIR: /data
+    volumes:
+      - bookzone-data:/data
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  bookzone-data:

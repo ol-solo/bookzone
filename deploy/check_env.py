@@ -6,9 +6,11 @@
     python deploy/check_env.py --no-network # только окружение и файлы
 
 Ничего не отправляет в группу и не меняет книги/настройки.
+Настройки берутся из переменных окружения (как в Docker с env_file), а если их нет —
+из файла .env рядом с кодом. В Docker также задаётся DATA_DIR=/data — папка с данными.
 Прокси (если из сети api.telegram.org доступен только через него) берётся из
 переменных HTTPS_PROXY/HTTP_PROXY окружения или строки «http://user:pass@host:port»
-в переменной PROC (.env не используется для прокси, чтобы не хранить секреты там).
+в переменной PROC.
 """
 import os
 import socket
@@ -70,7 +72,25 @@ def _read_dotenv():
         return {}
 
 
-ENV = _read_dotenv()
+# В Docker .env передаётся переменными окружения (env_file в docker-compose.yml),
+# а не файлом в папке: тогда берём их из os.environ, а файл — только как запасной вариант.
+_DOTENV = _read_dotenv()
+ENV_KEYS = (
+    "BOT_TOKEN", "GROUP_CHAT_ID", "GROUP_THREAD_ID", "GIGACHAT_CREDENTIALS",
+    "GIGACHAT_SCOPE", "GIGACHAT_BASE_URL", "GIGACHAT_MODEL", "GIGACHAT_CA_FILE",
+)
+ENV = {}
+for _k in ENV_KEYS:
+    _v = os.getenv(_k)
+    if _v is None or _v == "":
+        _v = _DOTENV.get(_k, "")
+    ENV[_k] = (_v or "").strip()
+ENV_FROM_PROCESS = any(os.getenv(k) for k in ENV_KEYS)
+DATA_DIR = os.getenv("DATA_DIR", "").strip()
+
+
+def _data_path(name):
+    return os.path.join(DATA_DIR, name) if DATA_DIR else name
 
 
 def check_python():
@@ -99,18 +119,29 @@ def check_imports():
 def check_files():
     required = [
         "bot2.py", "storage.py", "voting.py", "settings.py", "gigachat_meta.py", "book_links.py",
-        "certs/russian_trusted_root_ca_pem.crt", ".env",
+        "certs/russian_trusted_root_ca_pem.crt",
     ]
     ok = True
     for name in required:
         exists = os.path.isfile(name)
         add(exists, f"Файл {name}", "" if exists else "отсутствует")
         ok = ok and exists
+    if ENV_FROM_PROCESS:
+        add(True, "Переменные окружения (.env)", "заданы в окружении (как в Docker)")
+    elif os.path.isfile(".env"):
+        add(True, "Файл .env", "есть")
+    else:
+        add(False, "Файл .env", "отсутствует (или задайте переменные окружения)")
+        ok = False
+    if DATA_DIR:
+        writable = os.path.isdir(DATA_DIR) and os.access(DATA_DIR, os.W_OK)
+        add(writable, "Папка данных DATA_DIR", DATA_DIR if writable else f"{DATA_DIR} — нет или недоступна для записи")
     for name in ("books.xlsx", "voting.json", "settings.json"):
-        if os.path.isfile(name):
-            add(True, f"Данные {name}", "есть")
+        path = _data_path(name)
+        if os.path.isfile(path):
+            add(True, f"Данные {path}", "есть")
         else:
-            add(None, f"Данные {name}", "ещё нет — создадутся при работе")
+            add(None, f"Данные {path}", "ещё нет — создадутся при работе")
     return ok
 
 
@@ -256,7 +287,7 @@ def check_group(token):
 
 
 def _load_env_into_process():
-    for key in ("GIGACHAT_CREDENTIALS", "GIGACHAT_SCOPE", "GIGACHAT_BASE_URL", "GIGACHAT_MODEL", "GIGACHAT_CA_FILE"):
+    for key in ENV_KEYS:
         if ENV.get(key) and not os.getenv(key):
             os.environ[key] = ENV[key]
 

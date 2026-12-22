@@ -3,7 +3,11 @@
 import os
 import pandas as pd
 
-BOOKS_FILE = "books.xlsx"
+# Папка для данных (books.xlsx, voting.json, settings.json). По умолчанию — текущая папка;
+# в Docker задаётся DATA_DIR=/data (см. docker-compose.yml). Если папки ещё нет — она
+# создаётся при первой записи (save_books), поэтому чтение отсутствующего файла безопасно.
+DATA_DIR = os.getenv("DATA_DIR", "").strip()
+BOOKS_FILE = os.path.join(DATA_DIR, "books.xlsx") if DATA_DIR else "books.xlsx"
 SHEET = "books"
 
 # Колонки как у бота + кто предложил (необязательная)
@@ -39,6 +43,9 @@ def load_books(path=BOOKS_FILE):
 
 
 def save_books(df, path=BOOKS_FILE):
+    folder = os.path.dirname(os.path.abspath(path))
+    if folder and not os.path.isdir(folder):
+        os.makedirs(folder, exist_ok=True)
     out = df[COLUMNS].copy()
     with pd.ExcelWriter(path, mode="w", engine="openpyxl") as writer:
         out.to_excel(writer, sheet_name=SHEET, index=False)

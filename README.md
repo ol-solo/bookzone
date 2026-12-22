@@ -12,7 +12,8 @@
 >
 > Развёртывание на ВМ (Ubuntu): пошагово — `deploy/INSTALL.md`; скрипты `deploy/setup_env.sh`
 > (заполнить .env), `deploy/install.sh` (установка + systemd), `deploy/check_env.py` (проверка),
-> `deploy/uninstall.sh` (удаление с ВМ).
+> `deploy/uninstall.sh` (удаление с ВМ). Docker: `Dockerfile`, `docker-compose.yml`, `deploy/DOCKER.md`
+> (`bash deploy/setup_env.sh . && docker compose up -d --build`).
 
 
 Telegram-бот для управления книжным клубом: предлагает книги, ведёт список для чтения, помогает администратору добавлять книги с автоматическим поиском на Яндекс.Книгах, поддерживает голосования и файлы.

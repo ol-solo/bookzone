@@ -1,0 +1,16 @@
+.git
+.gitignore
+__pycache__/
+*.pyc
+*.log
+*.tmp
+*.zip
+.env
+*.xlsx
+voting.json
+settings.json
+data/
+output/
+inbox/
+.venv/
+venv/
