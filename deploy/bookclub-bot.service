@@ -1,0 +1,30 @@
+# Служба systemd для бота книжного клуба (bot2.py).
+# Установка: скопировать в /etc/systemd/system/bookclub-bot.service
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now bookclub-bot
+#   journalctl -u bookclub-bot -f
+[Unit]
+Description=Book club Telegram bot (book-zone)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+# отдельный непривилегированный пользователь (создать: sudo adduser --system --group bookzone)
+User=bookzone
+Group=bookzone
+WorkingDirectory=/opt/book-zone
+Environment=PYTHONUNBUFFERED=1
+Environment=PYTHONIOENCODING=utf-8
+ExecStart=/opt/book-zone/.venv/bin/python bot2.py
+Restart=always
+RestartSec=5
+# защита: бот пишет только в свою папку и в /tmp
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+ReadWritePaths=/opt/book-zone
+
+[Install]
+WantedBy=multi-user.target

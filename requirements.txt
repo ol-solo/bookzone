@@ -1,0 +1,8 @@
+aiogram==3.0.0
+pandas
+openpyxl
+aiohttp
+beautifulsoup4
+lxml
+python-dotenv
+requests

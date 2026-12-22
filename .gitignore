@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.pyc
+venv/
+.venv/
+
+# Secrets
+.env
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Data
+*.xlsx
+voting.json
+settings.json
+
+# Логи и локальные артефакты
+*.log
+__pycache__/
+*.tmp
+*.zip
